@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Steam/Types.h"
-
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
@@ -21,33 +19,33 @@ constexpr Abi ForSteamClientHash(std::string_view hash) noexcept {
 
 // Verified prefix layout of the second argument (RDX) passed to
 // CUser::BuildSpawnEnvBlock on Steam 1794424036 and 1794536281:
-//   +0x00: uint64 gameId         (SteamGameId / SteamAppId)
-//   +0x08: uint64 secondaryId
-//   +0x10: uint64 overlayGameId  (SteamOverlayGameId)
+//   +0x00: uint64_t gameId         (SteamGameId / SteamAppId)
+//   +0x08: uint64_t secondaryId
+//   +0x10: uint64_t overlayGameId  (SteamOverlayGameId)
 struct PackedParams {
-    uint64 gameId;
-    uint64 secondaryId;
-    uint64 overlayGameId;
+    std::uint64_t gameId;
+    std::uint64_t secondaryId;
+    std::uint64_t overlayGameId;
 };
 static_assert(offsetof(PackedParams, gameId) == 0x00, "gameId offset mismatch");
 static_assert(offsetof(PackedParams, overlayGameId) == 0x10, "overlayGameId offset mismatch");
 
-constexpr bool IsSteamAppWithId(uint64 rawGameId, AppId_t expectedAppId) noexcept {
-    const uint32 type = static_cast<uint32>((rawGameId >> 24) & 0xFFu);
-    const AppId_t appId = static_cast<AppId_t>(rawGameId & 0xFFFFFFu);
+constexpr bool IsSteamAppWithId(std::uint64_t rawGameId, std::uint32_t expectedAppId) noexcept {
+    const auto type = static_cast<std::uint32_t>((rawGameId >> 24) & 0xFFu);
+    const auto appId = static_cast<std::uint32_t>(rawGameId & 0xFFFFFFu);
     return type == 0 && appId == expectedAppId;
 }
 
-constexpr uint64 WithAppId(uint64 rawGameId, AppId_t newAppId) noexcept {
-    return (rawGameId & ~uint64{0xFFFFFFu}) | (static_cast<uint64>(newAppId) & 0xFFFFFFu);
+constexpr std::uint64_t WithAppId(std::uint64_t rawGameId, std::uint32_t newAppId) noexcept {
+    return (rawGameId & ~std::uint64_t{0xFFFFFFu}) | (static_cast<std::uint64_t>(newAppId) & 0xFFFFFFu);
 }
 
 // Rewrites overlayGameId in place if it is a Steam App matching expectedAppId,
 // storing the previous raw value in previousRaw so callers can restore it.
 inline bool TryRewriteOverlayAppId(PackedParams* params,
-                                   AppId_t expectedAppId,
-                                   AppId_t replacementAppId,
-                                   uint64& previousRaw) noexcept {
+                                   std::uint32_t expectedAppId,
+                                   std::uint32_t replacementAppId,
+                                   std::uint64_t& previousRaw) noexcept {
     if (!params || !replacementAppId) return false;
     if (!IsSteamAppWithId(params->overlayGameId, expectedAppId)) return false;
     previousRaw = params->overlayGameId;

@@ -11,7 +11,7 @@ constexpr std::string_view kClient1794424036 =
     "ebf46f84606e4dc49ebd551f6621f7ca5c19927d572a49f0aa4925ce9414096c";
 constexpr std::string_view kClient1794536281 =
     "669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985b";
-constexpr AppId_t kOnlineFixAppId = 480;
+constexpr std::uint32_t kOnlineFixAppId = 480;
 } // namespace
 
 int main() {
@@ -39,9 +39,9 @@ int main() {
     SpawnEnv::PackedParams params{};
     params.gameId = 480;
     params.secondaryId = 0x1122334455667788ull;
-    params.overlayGameId = (uint64{0xABCDEF01u} << 32) | uint64{480};
+    params.overlayGameId = (std::uint64_t{0xABCDEF01u} << 32) | std::uint64_t{480};
 
-    uint64 saved = 0;
+    std::uint64_t saved = 0;
     if (!SpawnEnv::TryRewriteOverlayAppId(&params, kOnlineFixAppId, 2483190, saved)) {
         std::puts("FAIL: expected overlayGameId rewrite");
         ok = false;
@@ -50,18 +50,18 @@ int main() {
         std::puts("FAIL: adjacent fields corrupted");
         ok = false;
     }
-    if (params.overlayGameId != ((uint64{0xABCDEF01u} << 32) | uint64{2483190})) {
+    if (params.overlayGameId != ((std::uint64_t{0xABCDEF01u} << 32) | std::uint64_t{2483190})) {
         std::puts("FAIL: overlayGameId rewrite produced wrong value");
         ok = false;
     }
     params.overlayGameId = saved;
-    if (params.overlayGameId != ((uint64{0xABCDEF01u} << 32) | uint64{480})) {
+    if (params.overlayGameId != ((std::uint64_t{0xABCDEF01u} << 32) | std::uint64_t{480})) {
         std::puts("FAIL: restore failed");
         ok = false;
     }
 
     // Non-Steam-App type (type=2 shortcut) with low bits 480 must NOT be rewritten.
-    params.overlayGameId = (uint64{2} << 24) | uint64{480};
+    params.overlayGameId = (std::uint64_t{2} << 24) | std::uint64_t{480};
     if (SpawnEnv::TryRewriteOverlayAppId(&params, kOnlineFixAppId, 2483190, saved)) {
         std::puts("FAIL: non-app CGameID must not be rewritten");
         ok = false;
