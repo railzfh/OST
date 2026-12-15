@@ -6,11 +6,16 @@
 #include <string_view>
 
 namespace NetPacket {
-enum class Layout { Legacy, Steam1792618285 };
+enum class Layout { Legacy, Offset10, Steam1792618285 = Offset10 };
 
 constexpr Layout ForSteamClientHash(std::string_view hash) noexcept {
-    return hash == "253e0a11a4415b38c78a42f7bdd6ecc426455f06c1ba6453a48090df3142dbbc"
-        ? Layout::Steam1792618285 : Layout::Legacy;
+    if (hash == "253e0a11a4415b38c78a42f7bdd6ecc426455f06c1ba6453a48090df3142dbbc" || // Steam 1792618285
+        hash == "ebf46f84606e4dc49ebd551f6621f7ca5c19927d572a49f0aa4925ce9414096c" || // Steam 1794424036
+        hash == "669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985b")   // Steam 1794536281
+    {
+        return Layout::Offset10;
+    }
+    return Layout::Legacy;
 }
 
 // Operate on the original packet address; never pass an adjusted view to Steam.
@@ -18,7 +23,7 @@ class View {
 public:
     View(void* packet, Layout layout) noexcept
         : packet_(static_cast<std::byte*>(packet)),
-          dataOffset_(layout == Layout::Steam1792618285 ? 0x10u : 0x08u) {}
+          dataOffset_(layout == Layout::Offset10 ? 0x10u : 0x08u) {}
 
     std::uint8_t* Data() const noexcept {
         std::uint8_t* value;

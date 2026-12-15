@@ -35,7 +35,7 @@
 </div>
 ### Fork compatibility build
 
-This fork follows upstream `main` at `2a08b0b` (latest upstream release: `1.4.8`) and bundles exact-DLL metadata for Steam build `1792618285`. The tag-triggered Release asset contains all runtime files: the three DLLs and the complete `opensteamtool` directory. The Debug asset contains the same installation plus PDB/ILK/EXP/LIB files. User configuration and Lua files are never bundled. Read the [compatibility notes](compatibility/README.md) for the packet-layout, exit-time watcher fix, and validation limits.
+This fork follows upstream `main` at `2a08b0b` and bundles verified exact-DLL metadata for Steam builds `1794536281`, `1794424036`, and `1792618285`. It includes source-level fixes for the updated `CNetPacket` payload offsets (`+0x10`/`+0x18`), the 3-argument `BuildSpawnEnvBlock` packed parameter ABI (`overlayGameId` at `+0x10`), cache-first `RemoteToml` loading, and shutdown-time watcher thread detachment, plus `tools/adapt_steam.py` for local adaptation of future Steam updates. The tag-triggered Release asset contains all runtime files (the three DLLs and the `opensteamtool` metadata directory); the Debug asset adds PDB/ILK/EXP/LIB files. User configuration and Lua files are never bundled. Read [compatibility/README.md](compatibility/README.md) for exact hashes and validation limits.
 
 
 ## Feature

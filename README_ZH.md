@@ -35,7 +35,7 @@
 </div>
 ### 此 fork 的兼容构建
 
-此仓库基于上游 `main` 的 `2a08b0b`（上游最新版本为 `1.4.8`），附带 Steam Build `1792618285` 的精确 DLL 适配文件。推送标签后，Release 资产会包含完整运行文件：三个 DLL 和 `opensteamtool` 适配目录；Debug 资产包含相同安装文件及 PDB/ILK/EXP/LIB 调试文件。用户配置和 Lua 文件不会进入安装包。网络包布局、退出时 watcher 修复和验证边界见[兼容说明](compatibility/README.md)。
+此仓库基于上游 `main` 的 `2a08b0b`，内置 Steam Build `1794536281`、`1794424036`、`1792618285` 的精确 DLL 适配文件，并在源码层完整修复了 `CNetPacket` 偏移（`+0x10`/`+0x18`）、三参数 `BuildSpawnEnvBlock` ABI（`overlayGameId` 位于 `+0x10`）、`RemoteToml` 本地缓存优先加载及退出时 watcher 线程中止问题；同时提供 `tools/adapt_steam.py` 用于后续 Steam 更新的本地自动适配与 ABI 校验。推送标签后，Release 资产包含完整运行文件（三个 DLL 与 `opensteamtool` 适配目录）；Debug 资产额外包含 PDB/ILK/EXP/LIB 调试文件。用户配置和 Lua 文件不会进入安装包。精确哈希与验证边界见[兼容说明](compatibility/README.md)。
 
 
 ## 功能特性

@@ -1,6 +1,8 @@
 #include "Hooks_Misc.h"
 #include "HookMacros.h"
+#include "Steam/SpawnEnv.h"
 #include "Utils/HookSupport/VehCommon.h"
+#include "Utils/SteamMetadata/SteamDiagnostics.h"
 #include "dllmain.h"
 
 namespace {
@@ -14,7 +16,8 @@ namespace {
 
     // Assumes one game at a time.  Set by SpawnProcess VEH when -onlinefix
     // is detected; cleared when a non-onlinefix game launches.
-    AppId_t   g_OnlineFixRealAppId;
+    AppId_t       g_OnlineFixRealAppId;
+    SpawnEnv::Abi g_spawnEnvAbi = SpawnEnv::Abi::Legacy11Arg;
     std::unordered_map<AppId_t, std::string> g_GameNameCache;
 
 
@@ -74,6 +77,27 @@ namespace {
                                     a8, a9, a10, a11);
     }
 
+    // 3-argument packed parameter ABI (Steam 1794424036 / 1794536281+):
+    //   BuildSpawnEnvBlock(pThis, pPackedParams, env)
+    // Overlay CGameID sits at pPackedParams + 0x10 by value.
+    using BuildSpawnEnvBlockPacked_t = int64(__fastcall*)(void*, SpawnEnv::PackedParams*, void*);
+    inline BuildSpawnEnvBlockPacked_t oBuildSpawnEnvBlockPacked = nullptr;
+    int64 __fastcall hkBuildSpawnEnvBlockPacked(void* pThis, SpawnEnv::PackedParams* pParams, void* env)
+    {
+        uint64 savedOverlayGameId = 0;
+        const bool rewrote = g_OnlineFixRealAppId &&
+            SpawnEnv::TryRewriteOverlayAppId(pParams, kOnlineFixAppId, g_OnlineFixRealAppId, savedOverlayGameId);
+        if (rewrote) {
+            LOG_MISC_INFO("BuildSpawnEnvBlock(3-arg): SetAppID in OverlayCGameID {} -> {}",
+                          kOnlineFixAppId, g_OnlineFixRealAppId);
+        }
+        const int64 result = oBuildSpawnEnvBlockPacked(pThis, pParams, env);
+        if (rewrote) {
+            pParams->overlayGameId = savedOverlayGameId;
+        }
+        return result;
+    }
+
     // CAppInfoCache::GetOrAddAppData
     // The injected package keeps Lua-provided ids in PackageInfo::AppIdVec.
     // Some of those ids can actually be depot ids, but we cannot trust the
@@ -99,6 +123,12 @@ namespace {
 
 namespace Hooks_Misc {
     void Install() {
+        g_spawnEnvAbi = SpawnEnv::ForSteamClientHash(SteamDiagnostics::Sha256Of(SteamclientPath));
+        LOG_MISC_INFO("BuildSpawnEnvBlock ABI: {}",
+            g_spawnEnvAbi == SpawnEnv::Abi::Packed3Arg
+                ? "3-arg packed params (overlayGameId=+0x10)"
+                : "legacy 11-arg");
+
         RESOLVE_C(CUtlBufferEnsureCapacity);
 
         ARM_CAPTURE_C(GetAppIDForCurrentPipe);
@@ -107,7 +137,19 @@ namespace Hooks_Misc {
         ARM_INT3_C(SpawnProcess, true, &OnSpawnProcessHit, nullptr);
 
         HOOK_BEGIN();
-        INSTALL_HOOK_C(BuildSpawnEnvBlock);
+        if (g_spawnEnvAbi == SpawnEnv::Abi::Packed3Arg) {
+            void* pBuildSpawnEnv = PatternLoader::FindPattern(client_hModule, "BuildSpawnEnvBlock");
+            if (pBuildSpawnEnv) {
+                oBuildSpawnEnvBlockPacked = reinterpret_cast<BuildSpawnEnvBlockPacked_t>(pBuildSpawnEnv);
+                if (!OSTPlatform::Detour::Attach(
+                        reinterpret_cast<void**>(&oBuildSpawnEnvBlockPacked),
+                        reinterpret_cast<void*>(hkBuildSpawnEnvBlockPacked))) {
+                    _ost_detour_transaction_ok_ = false;
+                }
+            }
+        } else {
+            INSTALL_HOOK_C(BuildSpawnEnvBlock);
+        }
         INSTALL_HOOK_C(OptedInMask);
         // INSTALL_HOOK_C(GetOrAddAppData);
         HOOK_END();
@@ -115,6 +157,15 @@ namespace Hooks_Misc {
 
     void Uninstall() {
         UNHOOK_BEGIN();
+        if (oBuildSpawnEnvBlockPacked) {
+            if (OSTPlatform::Detour::Detach(
+                    reinterpret_cast<void**>(&oBuildSpawnEnvBlockPacked),
+                    reinterpret_cast<void*>(hkBuildSpawnEnvBlockPacked))) {
+                oBuildSpawnEnvBlockPacked = nullptr;
+            } else {
+                _ost_detour_transaction_ok_ = false;
+            }
+        }
         UNINSTALL_HOOK(BuildSpawnEnvBlock);
         UNINSTALL_HOOK(OptedInMask);
         // UNINSTALL_HOOK(GetOrAddAppData);

@@ -32,11 +32,15 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Test legacy and current packet layouts
+      - name: Test packet and spawn-env ABI layouts
         run: |
           cl /nologo /std:c++20 /EHsc /W4 /WX /Isrc tools/tests/net_packet_test.cpp /Fenet_packet_test.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\net_packet_test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /nologo /std:c++20 /EHsc /W4 /WX /Isrc tools/tests/spawn_env_test.cpp /Fespawn_env_test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\spawn_env_test.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Configure

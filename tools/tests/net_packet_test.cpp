@@ -8,8 +8,12 @@
 #include <string_view>
 
 namespace {
-constexpr std::string_view kCurrentClient =
+constexpr std::string_view kClient1792618285 =
     "253e0a11a4415b38c78a42f7bdd6ecc426455f06c1ba6453a48090df3142dbbc";
+constexpr std::string_view kClient1794424036 =
+    "ebf46f84606e4dc49ebd551f6621f7ca5c19927d572a49f0aa4925ce9414096c";
+constexpr std::string_view kClient1794536281 =
+    "669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985b";
 
 template<class T>
 void Store(std::array<std::byte, 48>& bytes, std::size_t offset, T value) {
@@ -57,10 +61,12 @@ int main() {
     static_assert(sizeof(void*) == 8, "Steam client packets are x64");
     bool ok = true;
     ok &= CheckPacket("older-client-hash", 0x08, 0x10, "legacy");
-    ok &= CheckPacket(kCurrentClient, 0x10, 0x18, "1792618285");
+    ok &= CheckPacket(kClient1792618285, 0x10, 0x18, "1792618285");
+    ok &= CheckPacket(kClient1794424036, 0x10, 0x18, "1794424036");
+    ok &= CheckPacket(kClient1794536281, 0x10, 0x18, "1794536281");
     ok &= CheckPacket("", 0x08, 0x10, "missing hash");
     // A nearby hash must not accidentally select an unverified ABI.
-    ok &= CheckPacket("253e0a11a4415b38c78a42f7bdd6ecc426455f06c1ba6453a48090df3142dbbd",
+    ok &= CheckPacket("669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985c",
                       0x08, 0x10, "different client");
     if (!ok) return 1;
     std::puts("PASS: legacy/current payload access, adjacent fields and carrier restoration");

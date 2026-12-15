@@ -1,0 +1,39 @@
+# Steam build 1794424036; exact steamui.dll SHA-256 5fdf0f7972ed7f6acb3949ec6dcd8a424e607a044a3e992bd3ffe8ebcf4d96f7.
+# Reference: madoiscool/steam-monitor pattern commit 6786d808a359cfa820048b1474d75f3a342e63d2.
+# SendCallbackToPipe and BuildSpawnEnvBlock were corrected by local semantic analysis.
+# BuildSpawnEnvBlock requires the accompanying installed-tool ABI compatibility patch.
+
+[0xE22F74B4]
+name = "BuildCompleteAppOverviewChange"
+rva = "0x6341F0"
+sig = "4C 89 44 24 18 48 89 54 24 10 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 E1"
+
+[0x221F0661]
+name = "CSteamUIAppControllerRunFrame"
+rva = "0x64BA80"
+sig = "48 89 5C 24 10 48 89 6C 24 18 56 57 41 54 41 56 41 57 48 83 EC 40 0F 29 74 24 30 4C 8B F9 0F 29"
+
+[0xB030A061]
+name = "FillInAppOverview"
+rva = "0x63B0C0"
+sig = "48 89 54 24 10 48 89 4C 24 08 55 53 56 57 41 54 41 55 41 56 41 57 48 8D 6C 24 E1 48 81 EC B8 00"
+
+[0x3FC68546]
+name = "GetAppByID"
+rva = "0x63D8F0"
+sig = "89 54 24 10 53 48 83 EC 40 48 8B 05 98 2B 63 00 41 0F B6 D8 48 89 7C 24 38 8B FA 4C 89 74 24 30"
+
+[0xBDE16BD6]
+name = "LoadModuleWithPath"
+rva = "0x8DD8C0"
+sig = "48 89 5C 24 18 55 56 41 57 48 83 EC 40 48 8B E9 4C 89 74 24 68 B9 FC FF 01 00 44 8B FA E8 7E B0"
+
+[0xC7D5CACF]
+name = "MarkAppChange"
+rva = "0x6CF400"
+sig = "48 83 EC 78 48 8B 05 8D 10 5A 00 48 89 74 24 70 8B F2 4C 89 6C 24 60 4C 8B E9 4C 89 7C 24 50 45"
+
+[0x153479F0]
+name = "RepeatedFieldUint32_Add"
+rva = "0x72CB40"
+sig = "48 89 74 24 10 48 89 7C 24 18 41 56 48 83 EC 20 8B 31 48 8B F9 8B 49 04 4C 8D 34 B5 00 00 00 00"

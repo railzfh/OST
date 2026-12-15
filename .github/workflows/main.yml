@@ -52,11 +52,15 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Test legacy and current packet layouts
+      - name: Test packet and spawn-env ABI layouts
         run: |
           cl /nologo /std:c++20 /EHsc /W4 /WX /Isrc tools/tests/net_packet_test.cpp /Fenet_packet_test.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\net_packet_test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /nologo /std:c++20 /EHsc /W4 /WX /Isrc tools/tests/spawn_env_test.cpp /Fespawn_env_test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\spawn_env_test.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Configure
@@ -151,7 +155,7 @@ jobs:
 
             The `-Debug.zip` asset contains the same installable files plus PDB/ILK/EXP/LIB development files and a logging-enabled DLL. Use it only for diagnostics.
 
-            This build targets Steam Build `1792618285` and the exact DLL hashes documented in [compatibility/README.md](https://github.com/railzfh/OST/blob/${{ github.sha }}/compatibility/README.md). A later Steam update requires matching metadata.
+            This build bundles verified compatibility metadata for Steam Builds `1794536281`, `1794424036`, and `1792618285` (exact DLL hashes documented in [compatibility/README.md](https://github.com/railzfh/OST/blob/${{ github.sha }}/compatibility/README.md)). A later Steam update requires matching metadata (see `tools/adapt_steam.py`).
 
             Keep your Lua game configs in `<Steam>/config/lua` (not `config/stplug-in`).
           files: |
