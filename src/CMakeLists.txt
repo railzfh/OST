@@ -24,6 +24,7 @@ if(NOT WIN32)
     message(STATUS "OpenSteamTool: no targets on non-Windows platforms; skipping.")
     return()
 endif()
+enable_language(ASM_MASM)
 
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/generated")
 configure_file(
@@ -173,6 +174,8 @@ target_compile_definitions(OpenSteamTool PRIVATE
 # ---------------------------------------------------------------------------
 add_library(dwmapi SHARED
     dwmapi/dwmapi.cpp
+    dwmapi/dwmapi_thunks.asm
+    dwmapi/dwmapi.def
 )
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,105 @@
+LIBRARY dwmapi
+EXPORTS
+    DllCanUnloadNow=dwm_proxy_0 @111 PRIVATE
+    DllGetClassObject=dwm_proxy_1 @115 PRIVATE
+    DwmAttachMilContent=dwm_proxy_2 @116
+    DwmDefWindowProc=dwm_proxy_3 @117
+    DwmDetachMilContent=dwm_proxy_4 @118
+    DwmEnableBlurBehindWindow=dwm_proxy_5 @119
+    DwmEnableComposition=dwm_proxy_6 @102
+    DwmEnableMMCSS=dwm_proxy_7 @120
+    DwmExtendFrameIntoClientArea=dwm_proxy_8 @121
+    DwmFlush=dwm_proxy_9 @122
+    DwmGetColorizationColor=dwm_proxy_10 @123
+    DwmGetCompositionTimingInfo=dwm_proxy_11 @125
+    DwmGetGraphicsStreamClient=dwm_proxy_12 @126
+    DwmGetGraphicsStreamTransformHint=dwm_proxy_13 @129
+    DwmGetTransportAttributes=dwm_proxy_14 @130
+    DwmGetUnmetTabRequirements=dwm_proxy_15 @133
+    DwmGetWindowAttribute=dwm_proxy_16 @134
+    DwmInvalidateIconicBitmaps=dwm_proxy_17 @149
+    DwmIsCompositionEnabled=dwm_proxy_18 @188
+    DwmModifyPreviousDxFrameDuration=dwm_proxy_19 @189
+    DwmQueryThumbnailSourceSize=dwm_proxy_20 @190
+    DwmRegisterThumbnail=dwm_proxy_21 @191
+    DwmRenderGesture=dwm_proxy_22 @192
+    DwmSetDxFrameDuration=dwm_proxy_23 @193
+    DwmSetIconicLivePreviewBitmap=dwm_proxy_24 @194
+    DwmSetIconicThumbnail=dwm_proxy_25 @195
+    DwmSetPresentParameters=dwm_proxy_26 @196
+    DwmSetWindowAttribute=dwm_proxy_27 @197
+    DwmShowContact=dwm_proxy_28 @198
+    DwmTetherContact=dwm_proxy_29 @199
+    DwmTetherTextContact=dwm_proxy_30 @156
+    DwmTransitionOwnedWindow=dwm_proxy_31 @200
+    DwmUnregisterThumbnail=dwm_proxy_32 @201
+    DwmUpdateThumbnailProperties=dwm_proxy_33 @202
+    DwmpAllocateSecurityDescriptor=dwm_proxy_34 @136
+    DwmpDxGetWindowSharedSurface=dwm_proxy_35 @100
+    DwmpDxUpdateWindowSharedSurface=dwm_proxy_36 @101
+    DwmpDxgiIsThreadDesktopComposited=dwm_proxy_37 @128
+    DwmpEnableDDASupport=dwm_proxy_38 @143
+    DwmpFreeSecurityDescriptor=dwm_proxy_39 @137
+    DwmpGetColorizationParameters=dwm_proxy_40 @127
+    DwmpRenderFlick=dwm_proxy_41 @135
+    DwmpSetColorizationParameters=dwm_proxy_42 @131
+    DwmpUpdateProxyWindowForCapture=dwm_proxy_43 @183
+    dwm_proxy_44 @103 NONAME
+    dwm_proxy_45 @104 NONAME
+    dwm_proxy_46 @105 NONAME
+    dwm_proxy_47 @106 NONAME
+    dwm_proxy_48 @107 NONAME
+    dwm_proxy_49 @108 NONAME
+    dwm_proxy_50 @109 NONAME
+    dwm_proxy_51 @110 NONAME
+    dwm_proxy_52 @112 NONAME
+    dwm_proxy_53 @113 NONAME
+    dwm_proxy_54 @114 NONAME
+    dwm_proxy_55 @124 NONAME
+    dwm_proxy_56 @132 NONAME
+    dwm_proxy_57 @138 NONAME
+    dwm_proxy_58 @139 NONAME
+    dwm_proxy_59 @140 NONAME
+    dwm_proxy_60 @141 NONAME
+    dwm_proxy_61 @142 NONAME
+    dwm_proxy_62 @144 NONAME
+    dwm_proxy_63 @145 NONAME
+    dwm_proxy_64 @146 NONAME
+    dwm_proxy_65 @147 NONAME
+    dwm_proxy_66 @148 NONAME
+    dwm_proxy_67 @150 NONAME
+    dwm_proxy_68 @151 NONAME
+    dwm_proxy_69 @152 NONAME
+    dwm_proxy_70 @153 NONAME
+    dwm_proxy_71 @154 NONAME
+    dwm_proxy_72 @155 NONAME
+    dwm_proxy_73 @157 NONAME
+    dwm_proxy_74 @158 NONAME
+    dwm_proxy_75 @159 NONAME
+    dwm_proxy_76 @160 NONAME
+    dwm_proxy_77 @161 NONAME
+    dwm_proxy_78 @162 NONAME
+    dwm_proxy_79 @163 NONAME
+    dwm_proxy_80 @164 NONAME
+    dwm_proxy_81 @165 NONAME
+    dwm_proxy_82 @166 NONAME
+    dwm_proxy_83 @167 NONAME
+    dwm_proxy_84 @168 NONAME
+    dwm_proxy_85 @169 NONAME
+    dwm_proxy_86 @170 NONAME
+    dwm_proxy_87 @171 NONAME
+    dwm_proxy_88 @172 NONAME
+    dwm_proxy_89 @173 NONAME
+    dwm_proxy_90 @174 NONAME
+    dwm_proxy_91 @175 NONAME
+    dwm_proxy_92 @176 NONAME
+    dwm_proxy_93 @177 NONAME
+    dwm_proxy_94 @178 NONAME
+    dwm_proxy_95 @179 NONAME
+    dwm_proxy_96 @180 NONAME
+    dwm_proxy_97 @181 NONAME
+    dwm_proxy_98 @182 NONAME
+    dwm_proxy_99 @184 NONAME
+    dwm_proxy_100 @185 NONAME
+    dwm_proxy_101 @186 NONAME
+    dwm_proxy_102 @187 NONAME

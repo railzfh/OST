@@ -1,8 +1,9 @@
-# Steam compatibility builds (`1794536281`, `1794424036`, `1792618285`)
+# Steam compatibility builds (`1797451042`, `1794536281`, `1794424036`, `1792618285`)
 
 This fork (`railzfh/OST`) tracks upstream `OpenSteam001/OpenSteamTool` main at
 `2a08b0bfdc96c9e3f75df20f3f37bc8d8c09ee3a` and integrates source-level ABI
-fixes plus exact-DLL metadata for three verified Steam x64 builds.
+fixes, a true dynamic `dwmapi.dll` proxy, and exact-DLL metadata for four
+verified Steam x64 builds.
 
 ## Installation
 
@@ -19,6 +20,8 @@ and enables verbose logging.
 
 | Steam Build | Component | DLL SHA-256 | NetPacket ABI | BuildSpawnEnvBlock ABI |
 | --- | --- | --- | --- | --- |
+| `1797451042` | `steamui.dll` | `b14ff6e7b5b28e64c18cbbd71a8e23cdbf0c6cf9fd4b35f5e1cdd792e3c9af21` | — | — |
+| `1797451042` | `steamclient64.dll` | `ab7eded105e9c88bcd7a45fb34fc52a339ac99142725c53265ae98bf49f4d6b5` | `+0x10` / `+0x18` | 3-arg packed (`overlayGameId=+0x10`) |
 | `1794536281` | `steamui.dll` | `2dfb0a5d50dd90667549cc7d413c7bfb0794c9af4ebaf08bf1cf7d938a11ea93` | — | — |
 | `1794536281` | `steamclient64.dll` | `669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985b` | `+0x10` / `+0x18` | 3-arg packed (`overlayGameId=+0x10`) |
 | `1794424036` | `steamui.dll` | `5fdf0f7972ed7f6acb3949ec6dcd8a424e607a044a3e992bd3ffe8ebcf4d96f7` | — | — |
@@ -53,6 +56,13 @@ Do not rename a TOML for an unverified DLL hash.
 4. **Clean shutdown (`ConfigFileWatcher`, `LuaFileWatcher`, `dllmain.cpp`)**
    - Watcher threads are detached cleanly during process exit to prevent
      `std::terminate` / `abort()` on Steam shutdown.
+5. **True dynamic `dwmapi.dll` proxy (`src/dwmapi/`)**
+   - Steam `1797451042` `steamui.dll` statically imports `dwmapi.dll!DwmSetWindowAttribute`.
+     The old `/EXPORT:...=DWMAPI....` linker forwarders looped back onto the
+     Steam-root proxy and failed with `ERROR_BAD_EXE_FORMAT (193)`
+     (`Failed to load steamui.dll`). `dwmapi.dll` now loads the real
+     `System32\dwmapi.dll` by full path and forwards all 103 exports through
+     x64 jump thunks.
 
 ## Adapting future Steam updates locally
 
