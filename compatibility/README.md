@@ -1,8 +1,8 @@
-# Steam compatibility builds (`1797451042`, `1794536281`, `1794424036`, `1792618285`)
+# Steam compatibility builds (`1797911173`, `1797451042`, `1794536281`, `1794424036`, `1792618285`)
 
 This fork (`railzfh/OST`) tracks upstream `OpenSteam001/OpenSteamTool` main at
 `2a08b0bfdc96c9e3f75df20f3f37bc8d8c09ee3a` and integrates source-level ABI
-fixes, a true dynamic `dwmapi.dll` proxy, and exact-DLL metadata for four
+fixes, a true dynamic `dwmapi.dll` proxy, and exact-DLL metadata for five
 verified Steam x64 builds.
 
 ## Installation
@@ -20,6 +20,8 @@ and enables verbose logging.
 
 | Steam Build | Component | DLL SHA-256 | NetPacket ABI | BuildSpawnEnvBlock ABI |
 | --- | --- | --- | --- | --- |
+| `1797911173` | `steamui.dll` | `8f56c8bc2de00ebc5768a3eedc3220a762f80a492d27a485f58e1379fb3c9145` | — | — |
+| `1797911173` | `steamclient64.dll` | `86733271337f4da121be79dbf1112373ffe1dc96484e4f5d8882f4bdafe0a8b1` | `+0x10` / `+0x18` | 3-arg packed (`overlayGameId=+0x10`) |
 | `1797451042` | `steamui.dll` | `b14ff6e7b5b28e64c18cbbd71a8e23cdbf0c6cf9fd4b35f5e1cdd792e3c9af21` | — | — |
 | `1797451042` | `steamclient64.dll` | `ab7eded105e9c88bcd7a45fb34fc52a339ac99142725c53265ae98bf49f4d6b5` | `+0x10` / `+0x18` | 3-arg packed (`overlayGameId=+0x10`) |
 | `1794536281` | `steamui.dll` | `2dfb0a5d50dd90667549cc7d413c7bfb0794c9af4ebaf08bf1cf7d938a11ea93` | — | — |

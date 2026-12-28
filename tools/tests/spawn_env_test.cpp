@@ -13,6 +13,8 @@ constexpr std::string_view kClient1794536281 =
     "669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985b";
 constexpr std::string_view kClient1797451042 =
     "ab7eded105e9c88bcd7a45fb34fc52a339ac99142725c53265ae98bf49f4d6b5";
+constexpr std::string_view kClient1797911173 =
+    "86733271337f4da121be79dbf1112373ffe1dc96484e4f5d8882f4bdafe0a8b1";
 constexpr std::uint32_t kOnlineFixAppId = 480;
 } // namespace
 
@@ -33,6 +35,10 @@ int main() {
     }
     if (SpawnEnv::ForSteamClientHash(kClient1797451042) != SpawnEnv::Abi::Packed3Arg) {
         std::puts("FAIL: 1797451042 must use Packed3Arg");
+        ok = false;
+    }
+    if (SpawnEnv::ForSteamClientHash(kClient1797911173) != SpawnEnv::Abi::Packed3Arg) {
+        std::puts("FAIL: 1797911173 must use Packed3Arg");
         ok = false;
     }
     if (SpawnEnv::ForSteamClientHash("669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985c")

@@ -105,11 +105,23 @@ class PEAnalyzer:
         return hits
 
     @staticmethod
-    def mask_sig_from_bytes(raw_bytes: bytes, base_rva: int) -> list[str]:
+    def mask_sig_from_bytes(
+        raw_bytes: bytes,
+        base_rva: int,
+        mask_large_disp: bool = False,
+        keep_tail_opcodes: int = 0,
+    ) -> list[str]:
         tokens: list[str] = []
+        consumed = 0
         for insn in md.disasm(raw_bytes, base_rva):
             encoded = [f"{b:02X}" for b in insn.bytes]
             if any(op.type == X86_OP_MEM and op.mem.base == X86_REG_RIP for op in insn.operands):
+                for off in range(insn.disp_offset, insn.disp_offset + insn.disp_size):
+                    encoded[off] = "??"
+            if mask_large_disp and insn.disp_size == 4 and any(
+                op.type == X86_OP_MEM and op.mem.base != X86_REG_RIP and abs(op.mem.disp) >= 0x100
+                for op in insn.operands
+            ):
                 for off in range(insn.disp_offset, insn.disp_offset + insn.disp_size):
                     encoded[off] = "??"
             if (insn.group(CS_GRP_CALL) or insn.group(CS_GRP_JUMP)) and any(
@@ -118,6 +130,11 @@ class PEAnalyzer:
                 for off in range(insn.imm_offset, insn.imm_offset + insn.imm_size):
                     encoded[off] = "??"
             tokens.extend(encoded)
+            consumed += insn.size
+        if keep_tail_opcodes > 0 and consumed < len(raw_bytes):
+            tail = raw_bytes[consumed:]
+            for idx, b in enumerate(tail):
+                tokens.append(f"{b:02X}" if idx < keep_tail_opcodes else "??")
         return tokens
 
     def find_rip_refs(self, target_rva: int) -> list[int]:
@@ -194,16 +211,27 @@ def resolve_patterns(component: str, an: PEAnalyzer, baseline_path: pathlib.Path
         if len(exact_hits) == 1:
             rva = exact_hits[0]
         else:
-            masked_tokens = an.mask_sig_from_bytes(raw_sig, old_rva)
-            masked_hits = an.search_pattern(masked_tokens)
-            valid_hits = []
-            for h in masked_hits:
-                row = an.owner(h)
-                if name in LEAF_ALLOWED and row is None:
-                    if h % 16 == 0 and an.image[h - 1] == 0xCC:
-                        valid_hits.append(h)
-                elif row is not None and row[0] == h and an.primary(row) == h:
-                    valid_hits.append(h)
+            def filter_valid(hits: list[int]) -> list[int]:
+                out = []
+                for h in hits:
+                    row = an.owner(h)
+                    if name in LEAF_ALLOWED and row is None:
+                        if h % 16 == 0 and an.image[h - 1] == 0xCC:
+                            out.append(h)
+                    elif row is not None and row[0] == h and an.primary(row) == h:
+                        out.append(h)
+                return out
+
+            valid_hits: list[int] = []
+            for mask_disp, tail_n in ((False, 0), (False, 2), (True, 0), (True, 2)):
+                cand = filter_valid(
+                    an.search_pattern(an.mask_sig_from_bytes(raw_sig, old_rva, mask_disp, tail_n))
+                )
+                if len(cand) == 1 or (name == "CUtlMemoryGrow" and cand):
+                    valid_hits = cand
+                    break
+                if cand and not valid_hits:
+                    valid_hits = cand
             if len(valid_hits) == 1:
                 rva = valid_hits[0]
             elif name == "CUtlMemoryGrow" and valid_hits:

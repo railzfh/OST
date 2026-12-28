@@ -16,6 +16,8 @@ constexpr std::string_view kClient1794536281 =
     "669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985b";
 constexpr std::string_view kClient1797451042 =
     "ab7eded105e9c88bcd7a45fb34fc52a339ac99142725c53265ae98bf49f4d6b5";
+constexpr std::string_view kClient1797911173 =
+    "86733271337f4da121be79dbf1112373ffe1dc96484e4f5d8882f4bdafe0a8b1";
 
 template<class T>
 void Store(std::array<std::byte, 48>& bytes, std::size_t offset, T value) {
@@ -67,6 +69,7 @@ int main() {
     ok &= CheckPacket(kClient1794424036, 0x10, 0x18, "1794424036");
     ok &= CheckPacket(kClient1794536281, 0x10, 0x18, "1794536281");
     ok &= CheckPacket(kClient1797451042, 0x10, 0x18, "1797451042");
+    ok &= CheckPacket(kClient1797911173, 0x10, 0x18, "1797911173");
     ok &= CheckPacket("", 0x08, 0x10, "missing hash");
     // A nearby hash must not accidentally select an unverified ABI.
     ok &= CheckPacket("669fa08e259277fbf5a1dfe15ce88afe734e89151194304b44d92f418dcc985c",
